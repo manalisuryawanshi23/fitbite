@@ -1,8 +1,6 @@
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key"
-});
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 export interface MealPlanRequest {
   fitnessGoal: "weight_loss" | "weight_gain" | "maintenance";
@@ -43,45 +41,119 @@ export async function generateMealPlan(request: MealPlanRequest): Promise<Genera
   try {
     const prompt = createMealPlanPrompt(request);
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-      messages: [
-        {
-          role: "system",
-          content: "You are an expert nutritionist and meal planner. Create detailed, culturally authentic, and nutritionally balanced meal plans. Always respond with valid JSON format matching the requested structure."
-        },
-        {
-          role: "user",
-          content: prompt
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      config: {
+        systemInstruction: "You are an expert nutritionist and meal planner. Create detailed, culturally authentic, and nutritionally balanced meal plans. Always respond with valid JSON format matching the requested structure.",
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+            days: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  day: { type: "number" },
+                  breakfast: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string" },
+                      description: { type: "string" },
+                      ingredients: { type: "array", items: { type: "string" } },
+                      instructions: { type: "array", items: { type: "string" } },
+                      calories: { type: "number" },
+                      protein: { type: "number" },
+                      carbs: { type: "number" },
+                      fat: { type: "number" },
+                      suggestedTime: { type: "string" }
+                    },
+                    required: ["name", "description", "ingredients", "instructions", "calories", "protein", "carbs", "fat", "suggestedTime"]
+                  },
+                  lunch: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string" },
+                      description: { type: "string" },
+                      ingredients: { type: "array", items: { type: "string" } },
+                      instructions: { type: "array", items: { type: "string" } },
+                      calories: { type: "number" },
+                      protein: { type: "number" },
+                      carbs: { type: "number" },
+                      fat: { type: "number" },
+                      suggestedTime: { type: "string" }
+                    },
+                    required: ["name", "description", "ingredients", "instructions", "calories", "protein", "carbs", "fat", "suggestedTime"]
+                  },
+                  dinner: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string" },
+                      description: { type: "string" },
+                      ingredients: { type: "array", items: { type: "string" } },
+                      instructions: { type: "array", items: { type: "string" } },
+                      calories: { type: "number" },
+                      protein: { type: "number" },
+                      carbs: { type: "number" },
+                      fat: { type: "number" },
+                      suggestedTime: { type: "string" }
+                    },
+                    required: ["name", "description", "ingredients", "instructions", "calories", "protein", "carbs", "fat", "suggestedTime"]
+                  },
+                  snack: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string" },
+                      description: { type: "string" },
+                      ingredients: { type: "array", items: { type: "string" } },
+                      instructions: { type: "array", items: { type: "string" } },
+                      calories: { type: "number" },
+                      protein: { type: "number" },
+                      carbs: { type: "number" },
+                      fat: { type: "number" },
+                      suggestedTime: { type: "string" }
+                    },
+                    required: ["name", "description", "ingredients", "instructions", "calories", "protein", "carbs", "fat", "suggestedTime"]
+                  }
+                },
+                required: ["day", "breakfast", "lunch", "dinner", "snack"]
+              }
+            },
+            totalDailyCalories: { type: "number" },
+            notes: { type: "string" }
+          },
+          required: ["title", "days", "totalDailyCalories", "notes"]
         }
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.7,
-      max_tokens: 4000,
+      },
+      contents: prompt,
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
-    
-    // Validate the response structure
-    if (!result.title || !result.days || !Array.isArray(result.days)) {
-      throw new Error("Invalid meal plan structure received from AI");
-    }
+    const rawJson = response.text;
+    console.log(`Gemini response JSON: ${rawJson}`);
 
-    return result as GeneratedMealPlan;
+    if (rawJson) {
+      const result: GeneratedMealPlan = JSON.parse(rawJson);
+      
+      // Validate the response structure
+      if (!result.title || !result.days || !Array.isArray(result.days)) {
+        throw new Error("Invalid meal plan structure received from AI");
+      }
+
+      return result;
+    } else {
+      throw new Error("Empty response from Gemini model");
+    }
   } catch (error: any) {
     console.error("Error generating meal plan:", error);
     
-    // Handle specific OpenAI errors
-    if (error.status === 429 && error.code === 'insufficient_quota') {
-      throw new Error("OpenAI API quota exceeded. Please add credits to your OpenAI account at https://platform.openai.com/account/billing to continue generating meal plans.");
+    // Handle specific Gemini errors
+    if (error.message && error.message.includes('quota')) {
+      throw new Error("Gemini API quota exceeded. Please check your Google AI quota at https://makersuite.google.com/");
     }
     
-    if (error.status === 401) {
-      throw new Error("Invalid OpenAI API key. Please check your API key configuration.");
-    }
-    
-    if (error.status === 429 && error.code === 'rate_limit_exceeded') {
-      throw new Error("OpenAI API rate limit exceeded. Please wait a moment and try again.");
+    if (error.message && error.message.includes('API key')) {
+      throw new Error("Invalid Gemini API key. Please check your API key configuration.");
     }
     
     throw new Error("Failed to generate meal plan: " + (error.message || "Unknown error occurred"));
@@ -158,30 +230,35 @@ Requirements:
 
 export async function analyzeFoodImage(base64Image: string): Promise<{ description: string; estimatedCalories: number; ingredients: string[] }> {
   try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: "Analyze this food image and provide a detailed description, estimated calories, and list of ingredients. Respond in JSON format with fields: description, estimatedCalories, ingredients (array)."
-            },
-            {
-              type: "image_url",
-              image_url: {
-                url: `data:image/jpeg;base64,${base64Image}`
-              }
-            }
-          ],
+    const contents = [
+      {
+        inlineData: {
+          data: base64Image,
+          mimeType: "image/jpeg",
         },
-      ],
-      response_format: { type: "json_object" },
-      max_tokens: 500,
+      },
+      "Analyze this food image and provide a detailed description, estimated calories, and list of ingredients. Respond in JSON format with fields: description, estimatedCalories, ingredients (array).",
+    ];
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "object",
+          properties: {
+            description: { type: "string" },
+            estimatedCalories: { type: "number" },
+            ingredients: { type: "array", items: { type: "string" } }
+          },
+          required: ["description", "estimatedCalories", "ingredients"]
+        }
+      },
+      contents: contents,
     });
 
-    return JSON.parse(response.choices[0].message.content || "{}");
+    const rawJson = response.text;
+    return JSON.parse(rawJson || "{}");
   } catch (error) {
     console.error("Error analyzing food image:", error);
     throw new Error("Failed to analyze food image: " + (error as Error).message);

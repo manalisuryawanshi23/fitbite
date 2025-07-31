@@ -2,11 +2,19 @@
 
 ## Overview
 
-FitBite is an AI-powered nutrition and meal planning application that generates personalized 7-day meal plans based on user preferences, fitness goals, and cultural cuisine choices. The application uses OpenAI's GPT-4o model to create customized meal plans and provides features for progress tracking, PDF export, and meal plan sharing.
+FitBite is an AI-powered nutrition and meal planning application that generates personalized 7-day meal plans based on user preferences, fitness goals, and cultural cuisine choices. The application uses Google's Gemini 2.5 Flash model to create customized meal plans and provides features for progress tracking, PDF export, and meal plan sharing.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+## Recent Changes
+
+**January 31, 2025:**
+- Migrated from OpenAI to Google Gemini API due to quota limitations
+- Updated AI meal plan generation to use Gemini 2.5 Flash model
+- Enhanced error handling for Gemini API responses
+- Updated frontend messaging to reflect Gemini integration
 
 ## System Architecture
 
@@ -25,7 +33,7 @@ FitBite follows a full-stack architecture with a clear separation between fronte
 - **RESTful API** design for all endpoints
 - **Session-based authentication** using Replit Auth (OpenID Connect)
 - **PostgreSQL** database with Drizzle ORM for type-safe database operations
-- **OpenAI integration** for AI-powered meal plan generation
+- **Google Gemini integration** for AI-powered meal plan generation
 - **PDF generation** using PDFKit for meal plan exports
 
 ### Database Design
@@ -43,7 +51,7 @@ FitBite follows a full-stack architecture with a clear separation between fronte
 - **User profile management** with fitness goals and preferences
 
 ### AI Meal Planning Engine
-- **OpenAI GPT-4o integration** for intelligent meal plan generation
+- **Google Gemini 2.5 Flash integration** for intelligent meal plan generation
 - **Cultural cuisine support** (Indian, Mediterranean, Asian, American)
 - **Dietary preference handling** (Vegetarian, Vegan, Keto, Diabetic-friendly)
 - **Fitness goal alignment** (Weight loss, Weight gain, Maintenance)
@@ -64,7 +72,7 @@ FitBite follows a full-stack architecture with a clear separation between fronte
 
 1. **User Authentication**: Users authenticate via Replit Auth, sessions stored in PostgreSQL
 2. **Profile Setup**: Users complete their fitness profile (goals, preferences, measurements)
-3. **Meal Plan Generation**: User preferences sent to OpenAI API, structured response parsed and stored
+3. **Meal Plan Generation**: User preferences sent to Google Gemini API, structured response parsed and stored
 4. **Meal Plan Storage**: Generated plans stored in database with associated meals for each day
 5. **Progress Tracking**: Users log weight and notes, stored with timestamps for historical tracking
 6. **PDF Export**: Meal plans converted to PDF format using server-side rendering
@@ -74,7 +82,7 @@ FitBite follows a full-stack architecture with a clear separation between fronte
 ### Core Dependencies
 - **@neondatabase/serverless**: Serverless PostgreSQL connection
 - **drizzle-orm**: Type-safe database ORM
-- **openai**: Official OpenAI API client
+- **@google/genai**: Official Google Gemini API client
 - **pdfkit**: PDF generation library
 - **express-session**: Session management
 - **connect-pg-simple**: PostgreSQL session store
@@ -117,7 +125,7 @@ FitBite follows a full-stack architecture with a clear separation between fronte
 3. **TanStack Query**: Provides excellent caching and synchronization for server state
 4. **shadcn/ui**: Offers consistent, accessible components with easy customization
 5. **Session-based auth**: Required by Replit Auth, provides good security for the use case
-6. **OpenAI GPT-4o**: Latest model provides best results for meal plan generation
+6. **Google Gemini 2.5 Flash**: Advanced model provides excellent results for meal plan generation with structured JSON output
 7. **PDF generation on server**: Ensures consistent formatting and reduces client-side complexity
 
 The architecture prioritizes type safety, developer experience, and scalability while maintaining simplicity and performance.
