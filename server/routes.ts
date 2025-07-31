@@ -132,9 +132,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         meals,
         notes: generatedPlan.notes
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error generating meal plan:", error);
-      res.status(500).json({ message: "Failed to generate meal plan: " + (error as Error).message });
+      
+      // Return specific error messages to help users understand the issue
+      if (error.message.includes('quota exceeded')) {
+        return res.status(402).json({ 
+          message: "OpenAI API quota exceeded",
+          details: "Your OpenAI account has run out of credits. Please visit https://platform.openai.com/account/billing to add credits and continue using the AI meal planner.",
+          action: "add_credits"
+        });
+      }
+      
+      if (error.message.includes('Invalid OpenAI API key')) {
+        return res.status(401).json({ 
+          message: "Invalid OpenAI API key",
+          details: "Please check your OpenAI API key configuration.",
+          action: "check_api_key"
+        });
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to generate meal plan",
+        details: error.message || "An unexpected error occurred while generating your meal plan."
+      });
     }
   });
 

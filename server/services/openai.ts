@@ -68,9 +68,23 @@ export async function generateMealPlan(request: MealPlanRequest): Promise<Genera
     }
 
     return result as GeneratedMealPlan;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error generating meal plan:", error);
-    throw new Error("Failed to generate meal plan: " + (error as Error).message);
+    
+    // Handle specific OpenAI errors
+    if (error.status === 429 && error.code === 'insufficient_quota') {
+      throw new Error("OpenAI API quota exceeded. Please add credits to your OpenAI account at https://platform.openai.com/account/billing to continue generating meal plans.");
+    }
+    
+    if (error.status === 401) {
+      throw new Error("Invalid OpenAI API key. Please check your API key configuration.");
+    }
+    
+    if (error.status === 429 && error.code === 'rate_limit_exceeded') {
+      throw new Error("OpenAI API rate limit exceeded. Please wait a moment and try again.");
+    }
+    
+    throw new Error("Failed to generate meal plan: " + (error.message || "Unknown error occurred"));
   }
 }
 

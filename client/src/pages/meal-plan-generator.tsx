@@ -122,7 +122,7 @@ export default function MealPlanGenerator() {
       queryClient.invalidateQueries({ queryKey: ["/api/meal-plans/active"] });
       setLocation(`/meal-plan/${data.mealPlan.id}`);
     },
-    onError: (error) => {
+    onError: (error: any) => {
       if (isUnauthorizedError(error)) {
         toast({
           title: "Unauthorized",
@@ -134,6 +134,27 @@ export default function MealPlanGenerator() {
         }, 500);
         return;
       }
+
+      // Handle OpenAI quota exceeded error specifically
+      if (error.message.includes('402:') || error.message.includes('quota exceeded')) {
+        toast({
+          title: "OpenAI Credits Required",
+          description: "Your OpenAI account needs credits to generate meal plans. Please visit platform.openai.com/account/billing to add credits.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Handle other OpenAI API errors
+      if (error.message.includes('Invalid OpenAI API key')) {
+        toast({
+          title: "API Configuration Error",
+          description: "There's an issue with the OpenAI API key configuration. Please contact support.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       toast({
         title: "Generation Failed",
         description: error.message || "Failed to generate meal plan. Please try again.",
@@ -160,9 +181,17 @@ export default function MealPlanGenerator() {
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
             Generate Your AI Meal Plan
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-4">
             Tell us about your goals and preferences, and we'll create a personalized 7-day meal plan just for you.
           </p>
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 max-w-2xl mx-auto">
+            <p className="text-sm text-amber-800">
+              <strong>Note:</strong> AI meal plan generation requires OpenAI credits. If you see a quota error, please add credits at{" "}
+              <a href="https://platform.openai.com/account/billing" target="_blank" rel="noopener noreferrer" className="underline hover:no-underline">
+                platform.openai.com/account/billing
+              </a>
+            </p>
+          </div>
         </div>
 
         <Form {...form}>
