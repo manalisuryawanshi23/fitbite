@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(158, 81%, 38%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(38, 92%, 50%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(142, 71%, 92%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.5rem;
+  
+  /* Custom colors for FitBite */
+  --fitbite-primary: hsl(158, 81%, 38%);
+  --fitbite-secondary: hsl(38, 92%, 50%);
+  --fitbite-accent: hsl(142, 71%, 92%);
+  --fitbite-success: hsl(158, 81%, 38%);
+  --fitbite-warning: hsl(38, 92%, 50%);
+  --fitbite-error: hsl(0, 84%, 55%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(158, 81%, 38%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/* Custom FitBite styles */
+.hero-gradient {
+  background: linear-gradient(135deg, hsl(158, 81%, 38%) 0%, hsl(156, 73%, 32%) 100%);
+}
+
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.meal-card {
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+
+.meal-card:hover {
+  border-color: hsl(158, 81%, 38%);
+  transform: scale(1.02);
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.fade-in {
+  animation: fadeIn 0.6s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* FitBite color utilities */
+.bg-fitbite-primary {
+  background-color: hsl(158, 81%, 38%);
+}
+
+.text-fitbite-primary {
+  color: hsl(158, 81%, 38%);
+}
+
+.bg-fitbite-secondary {
+  background-color: hsl(38, 92%, 50%);
+}
+
+.text-fitbite-secondary {
+  color: hsl(38, 92%, 50%);
+}
+
+.bg-fitbite-accent {
+  background-color: hsl(142, 71%, 92%);
+}
+
+.text-fitbite-accent {
+  color: hsl(142, 71%, 92%);
+}
+
+.border-fitbite-primary {
+  border-color: hsl(158, 81%, 38%);
+}
+
+.hover\:bg-fitbite-primary:hover {
+  background-color: hsl(158, 81%, 38%);
+}
+
+.hover\:bg-fitbite-secondary:hover {
+  background-color: hsl(45, 93%, 47%);
+}
